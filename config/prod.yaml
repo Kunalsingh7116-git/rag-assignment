@@ -1,0 +1,315 @@
+# config/prod.yaml — Production configuration
+# Purpose: Final evaluation with best quality
+# Use: DEV_MODE=false python eval/harness.py --output results_final.json
+
+# === LLM Provider ===
+llm_provider:
+  generator:
+    type: anthropic
+    model: claude-3-5-sonnet-20241022
+    api_key: ${ANTHROPIC_API_KEY}
+    max_tokens: 1000
+    temperature: 0.7
+  
+  judge:
+    type: anthropic
+    model: claude-3-5-sonnet-20241022
+    api_key: ${ANTHROPIC_API_KEY}
+    max_tokens: 500
+    temperature: 0.0  # Deterministic judging
+
+# === Embedding ===
+embedding:
+  model: all-MiniLM-L6-v2
+  dimensions: 384
+  type: local
+  batch_size: 64  # Larger batches for prod
+
+# === Chunking ===
+chunking:
+  chunk_size: 500  # Tested in dev
+  chunk_overlap: 100
+  min_chunk_size: 50
+  separator: "\n\n"
+
+# === Vector Store ===
+vector_store:
+  type: lancedb
+  path: ./vectors_prod.db  # Separate production DB
+  table_name: chunks
+  schema:
+    vector_field: vector
+    text_field: text
+    metadata_fields:
+      - id
+      - source
+      - page
+      - chunk_index
+      - document_type
+      - document_id
+      - created_at
+      - ingested_at
+      - chunk_size
+      - overlap_tokens
+
+# === Retrieval ===
+retrieval:
+  # Dense retrieval (from dev experiments)
+  top_k_dense: 50
+  metric: cosine
+  
+  # Reranking (confirmed to improve metrics in dev)
+  reranker:
+    enabled: true
+    model: cross-encoder/ms-marco-MiniLM-L-6-v2
+    type: local
+    top_k_final: 5
+    batch_size: 64
+  
+  # Final output
+  top_k: 5
+
+# === Ingestion ===
+ingestion:
+  supported_formats:
+    - pdf
+    - md
+    - html
+  
+  force_reingest: false  # Strict idempotency
+  
+  pdf:
+    use_ocr: true  # Full quality
+    extract_tables: true
+    preserve_formatting: true
+  
+  markdown:
+    preserve_code_blocks: true
+    preserve_links: true
+  
+  html:
+    remove_script_tags: true
+    remove_style_tags: true
+    preserve_semantic_markup: true
+
+# === Evaluation ===
+evaluation:
+  # Full test set
+  test_cases_path: eval/test_cases.json
+  num_test_cases: 30  # Full evaluation set
+  
+  # All metrics enabled
+  metrics:
+    retrieval:
+      - recall_at_k
+      - mrr
+      - ndcg_at_k
+      - hit_rate
+      - context_precision
+    answer:
+      - faithfulness
+      - relevance
+      - groundedness
+      - answer_similarity  # vs expected_answer if available
+  
+  # Comprehensive latency tracking
+  track_latency: true
+  latency_percentiles: [50, 75, 90, 95, 99]
+  
+  # Judge configuration for production quality
+  judge:
+    model: claude-3-5-sonnet-20241022  # High quality judge
+    
+    # Bias mitigation: Run multiple times
+    num_runs: 2  # Run pairs in both orders
+    require_agreement: true  # Both runs must agree
+    agreement_threshold: 0.8  # 80% agreement
+    
+    # Position bias handling
+    position_bias_audit: true
+    swap_order: true  # Run A→B and B→A
+    flip_rate_threshold: 0.1  # Flag if >10% flips
+    
+    # Robustness checks
+    confidence_probe: true  # Add obviously wrong answer
+    verbose_probe: true  # Add padded answer
+    
+    # Rubric for judging answers
+    rubric:
+      faithfulness:
+        description: "Is the answer grounded in retrieved context? No hallucinations?"
+        scale: [1, 2, 3, 4, 5]
+        anchors:
+          1: "Contains significant hallucinations not in context"
+          2: "Multiple ungrounded claims"
+          3: "Mostly grounded with minor unsupported additions"
+          4: "Entirely grounded with one minor addition"
+          5: "Entirely grounded in retrieved context, zero hallucinations"
+        weight: 0.4  # Most important
+      
+      relevance:
+        description: "Does the answer directly address the question?"
+        scale: [1, 2, 3, 4, 5]
+        anchors:
+          1: "Completely irrelevant to question"
+          2: "Tangentially related"
+          3: "Partially addresses the question"
+          4: "Mostly addresses question with minor gaps"
+          5: "Fully and directly addresses the question"
+        weight: 0.3
+      
+      completeness:
+        description: "Does answer cover all key points from context?"
+        scale: [1, 2, 3, 4, 5]
+        anchors:
+          1: "Missing most key points"
+          2: "Missing several key points"
+          3: "Covers some key points"
+          4: "Covers most key points"
+          5: "Comprehensive, covers all key points"
+        weight: 0.2
+      
+      clarity:
+        description: "Is the answer well-structured and easy to understand?"
+        scale: [1, 2, 3, 4, 5]
+        anchors:
+          1: "Confusing, poorly structured"
+          3: "Adequate structure"
+          5: "Clear, well-organized, easy to follow"
+        weight: 0.1
+
+# === Logging & Monitoring ===
+logging:
+  level: INFO  # Less verbose in prod
+  format: json
+  log_file: logs/prod.jsonl
+  
+  track:
+    - every_query
+    - every_judge_call
+    - every_api_call
+    - errors_only  # Exception logging
+  
+  log_prompts: true  # Auditable
+  log_responses: true
+  log_model_decisions: true  # Track why judge scored X
+
+# === Cost Tracking ===
+cost_tracking:
+  enabled: true
+  output_file: logs/prod_costs.jsonl
+  track_by:
+    - model
+    - operation
+    - date
+  
+  # Pricing assumptions
+  pricing:
+    gemini_flash:
+      input: 0.075  # per 1M tokens
+      output: 0.3   # per 1M tokens
+    claude_sonnet:
+      input: 3.0    # per 1M tokens
+      output: 15.0  # per 1M tokens
+  
+  # Budget alert
+  max_budget_usd: 100  # Alert if >$100 for eval
+
+# === Caching (Prod Optimization) ===
+caching:
+  embeddings: true  # Cache embeddings
+  retrievals: true  # Cache retrieval results by question
+  judgments: true   # Cache judge verdicts (deterministic)
+  cache_dir: .cache/prod
+  ttl_hours: 24
+
+# === Experiment Configuration ===
+experiments:
+  # Final config (proven in dev)
+  final:
+    name: dense_plus_rerank_claude
+    description: "Best configuration from dev experiments"
+    
+    retrieval:
+      top_k_dense: 50
+      reranker:
+        enabled: true
+        model: cross-encoder/ms-marco-MiniLM-L-6-v2
+    
+    llm:
+      model: claude-3-5-sonnet-20241022
+      temperature: 0.7
+  
+  # A/B comparison experiments
+  comparisons:
+    - name: baseline_vs_reranked
+      baseline:
+        retrieval:
+          reranker:
+            enabled: false
+      variant:
+        retrieval:
+          reranker:
+            enabled: true
+    
+    - name: gemini_vs_claude_judge
+      baseline:
+        judge:
+          model: gemini-1.5-flash
+      variant:
+        judge:
+          model: claude-3-5-sonnet-20241022
+
+# === Performance ===
+performance:
+  max_workers: 8  # More parallelism in prod
+  batch_size: 64
+  timeout_seconds: 60
+  max_retries: 3
+
+# === Anthropic-Specific ===
+anthropic_config:
+  timeout: 60
+  max_retries: 3
+  retry_wait: 2  # seconds
+  
+  # Structured output parsing
+  response_format: json
+  json_validation: strict
+
+# === Quality Assurance ===
+qa:
+  # Sanity checks
+  validate_chunk_schema: true
+  validate_metadata: true
+  validate_embeddings:
+    check_dimensions: true
+    check_nan_values: true
+    check_magnitude: true  # Embeddings should be normalized
+  
+  # Spot checks
+  spot_check_rate: 0.1  # Check 10% of results
+  spot_check_retrieval: true
+  spot_check_answer_grounding: true
+
+# === Bias Audit (Problem 2 prep) ===
+bias_audit:
+  enabled: true
+  output_file: logs/bias_audit.jsonl
+  
+  checks:
+    - position_bias  # A/B order flips
+    - verbosity_bias  # Length preference
+    - self_enhancement  # Judge model family bias
+    - sycophancy  # Agreement with generator style
+    - score_clustering  # Answer concentration
+
+# === Results Output ===
+results:
+  format: json
+  output_file: eval/results_final.json
+  include_per_query: true
+  include_summary: true
+  include_cost_breakdown: true
+  include_latency_percentiles: true
+  include_bias_audit: true

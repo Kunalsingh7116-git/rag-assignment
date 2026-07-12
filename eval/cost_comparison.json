@@ -1,0 +1,56 @@
+{
+  "lancedb_self_hosted": {
+    "100k_vectors": {
+      "storage": 0.01316070556640625,
+      "queries": 1724.9999999999998,
+      "infrastructure": 20,
+      "total": 1745.0131607055662
+    },
+    "1m_vectors": {
+      "storage": 0.1316070556640625,
+      "queries": 17249.999999999996,
+      "infrastructure": 20,
+      "total": 17270.13160705566
+    },
+    "10m_vectors": {
+      "storage": 1.316070556640625,
+      "queries": 172499.99999999997,
+      "infrastructure": 20,
+      "total": 172521.3160705566
+    }
+  },
+  "pinecone": {
+    "100k_vectors": {
+      "pods": 99,
+      "queries": 1724.9999999999998,
+      "total": 1823.9999999999998
+    },
+    "1m_vectors": {
+      "pods": 990,
+      "queries": 17249.999999999996,
+      "total": 18239.999999999996
+    },
+    "10m_vectors": {
+      "pods": 9900,
+      "queries": 172499.99999999997,
+      "total": 182399.99999999997
+    }
+  },
+  "qdrant": {
+    "100k_vectors": {
+      "storage": 49,
+      "queries": 1724.9999999999998,
+      "total": 1773.9999999999998
+    },
+    "1m_vectors": {
+      "storage": 98,
+      "queries": 17249.999999999996,
+      "total": 17347.999999999996
+    },
+    "10m_vectors": {
+      "storage": 980,
+      "queries": 172499.99999999997,
+      "total": 173479.99999999997
+    }
+  }
+}

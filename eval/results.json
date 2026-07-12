@@ -1,0 +1,387 @@
+{
+  "timestamp": "2026-07-12T19:30:22.461250",
+  "num_queries": 9,
+  "retrieval_metrics": {
+    "recall_at_5": 1.0,
+    "mrr": 0.911111111111111,
+    "ndcg_at_5": 1.1687889819816348,
+    "hit_rate": 1.0,
+    "context_precision": 0.24444444444444446,
+    "num_retrieved": 5.0
+  },
+  "answer_metrics": {
+    "faithfulness": 0.0,
+    "relevance": 0.0,
+    "completeness": 0.0
+  },
+  "latency": {
+    "mean_ms": 0.0,
+    "p50_ms": 0.0,
+    "p95_ms": 0.0,
+    "p99_ms": 0.0
+  },
+  "cost": {
+    "total_usd": 0.0,
+    "per_query_usd": 0.0,
+    "cost_at_scale": {
+      "100k_vectors_100k_qpm": {
+        "query_cost": 0.0,
+        "storage_cost": 0.01316070556640625,
+        "total_monthly": 0.01316070556640625,
+        "per_vector": 1.316070556640625e-07
+      },
+      "1m_vectors_1m_qpm": {
+        "query_cost": 0.0,
+        "storage_cost": 0.1316070556640625,
+        "total_monthly": 0.1316070556640625,
+        "per_vector": 1.316070556640625e-07
+      },
+      "10m_vectors_10m_qpm": {
+        "query_cost": 0.0,
+        "storage_cost": 1.316070556640625,
+        "total_monthly": 1.316070556640625,
+        "per_vector": 1.316070556640625e-07
+      }
+    }
+  },
+  "config": {
+    "reranker_enabled": true,
+    "chunk_size": 500,
+    "model": "models/gemini-3.5-flash"
+  },
+  "per_query_results": [
+    {
+      "query_id": "",
+      "question": "What is an API?",
+      "expected_answer": "",
+      "generated_answer": "LLM generation skipped due to API quota",
+      "retrieval": {
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_5": 1.3868528072345416,
+        "hit_rate": 1.0,
+        "context_precision": 0.2,
+        "num_retrieved": 5
+      },
+      "answer_quality": {
+        "faithfulness": 0,
+        "relevance": 0,
+        "completeness": 0,
+        "judge_rationale": "Judge disabled due to API quota."
+      },
+      "latency": {
+        "retrieval_ms": 276.4711380004883,
+        "reranking_ms": 188.74454498291016,
+        "generation_ms": 0.007867813110351562,
+        "judge_ms": 0.0007152557373046875,
+        "total_ms": 465.2242660522461
+      },
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "total": 0
+      },
+      "cost": {
+        "generation_usd": 0,
+        "judge_usd": 0,
+        "total_usd": 0
+      }
+    },
+    {
+      "query_id": "",
+      "question": "What does API stand for?",
+      "expected_answer": "",
+      "generated_answer": "LLM generation skipped due to API quota",
+      "retrieval": {
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_5": 1.4306765580733931,
+        "hit_rate": 1.0,
+        "context_precision": 0.2,
+        "num_retrieved": 5
+      },
+      "answer_quality": {
+        "faithfulness": 0,
+        "relevance": 0,
+        "completeness": 0,
+        "judge_rationale": "Judge disabled due to API quota."
+      },
+      "latency": {
+        "retrieval_ms": 20.65753936767578,
+        "reranking_ms": 79.28705215454102,
+        "generation_ms": 0.0073909759521484375,
+        "judge_ms": 0.000476837158203125,
+        "total_ms": 99.95245933532715
+      },
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "total": 0
+      },
+      "cost": {
+        "generation_usd": 0,
+        "judge_usd": 0,
+        "total_usd": 0
+      }
+    },
+    {
+      "query_id": "",
+      "question": "What do APIs allow?",
+      "expected_answer": "",
+      "generated_answer": "LLM generation skipped due to API quota",
+      "retrieval": {
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_5": 1.6309297535714575,
+        "hit_rate": 1.0,
+        "context_precision": 0.2,
+        "num_retrieved": 5
+      },
+      "answer_quality": {
+        "faithfulness": 0,
+        "relevance": 0,
+        "completeness": 0,
+        "judge_rationale": "Judge disabled due to API quota."
+      },
+      "latency": {
+        "retrieval_ms": 19.911527633666992,
+        "reranking_ms": 71.19178771972656,
+        "generation_ms": 0.00667572021484375,
+        "judge_ms": 0.000476837158203125,
+        "total_ms": 91.1104679107666
+      },
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "total": 0
+      },
+      "cost": {
+        "generation_usd": 0,
+        "judge_usd": 0,
+        "total_usd": 0
+      }
+    },
+    {
+      "query_id": "",
+      "question": "What is REST?",
+      "expected_answer": "",
+      "generated_answer": "LLM generation skipped due to API quota",
+      "retrieval": {
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_5": 1.5,
+        "hit_rate": 1.0,
+        "context_precision": 0.2,
+        "num_retrieved": 5
+      },
+      "answer_quality": {
+        "faithfulness": 0,
+        "relevance": 0,
+        "completeness": 0,
+        "judge_rationale": "Judge disabled due to API quota."
+      },
+      "latency": {
+        "retrieval_ms": 19.898414611816406,
+        "reranking_ms": 68.18079948425293,
+        "generation_ms": 0.0059604644775390625,
+        "judge_ms": 0.000476837158203125,
+        "total_ms": 88.08565139770508
+      },
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "total": 0
+      },
+      "cost": {
+        "generation_usd": 0,
+        "judge_usd": 0,
+        "total_usd": 0
+      }
+    },
+    {
+      "query_id": "",
+      "question": "What does REST stand for?",
+      "expected_answer": "",
+      "generated_answer": "LLM generation skipped due to API quota",
+      "retrieval": {
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_5": 1.0,
+        "hit_rate": 1.0,
+        "context_precision": 0.2,
+        "num_retrieved": 5
+      },
+      "answer_quality": {
+        "faithfulness": 0,
+        "relevance": 0,
+        "completeness": 0,
+        "judge_rationale": "Judge disabled due to API quota."
+      },
+      "latency": {
+        "retrieval_ms": 19.042491912841797,
+        "reranking_ms": 71.83027267456055,
+        "generation_ms": 0.0054836273193359375,
+        "judge_ms": 0.000476837158203125,
+        "total_ms": 90.87872505187988
+      },
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "total": 0
+      },
+      "cost": {
+        "generation_usd": 0,
+        "judge_usd": 0,
+        "total_usd": 0
+      }
+    },
+    {
+      "query_id": "",
+      "question": "Who introduced REST?",
+      "expected_answer": "",
+      "generated_answer": "LLM generation skipped due to API quota",
+      "retrieval": {
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_5": 1.0,
+        "hit_rate": 1.0,
+        "context_precision": 0.4,
+        "num_retrieved": 5
+      },
+      "answer_quality": {
+        "faithfulness": 0,
+        "relevance": 0,
+        "completeness": 0,
+        "judge_rationale": "Judge disabled due to API quota."
+      },
+      "latency": {
+        "retrieval_ms": 19.43373680114746,
+        "reranking_ms": 78.52983474731445,
+        "generation_ms": 0.00667572021484375,
+        "judge_ms": 0.0007152557373046875,
+        "total_ms": 97.97096252441406
+      },
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "total": 0
+      },
+      "cost": {
+        "generation_usd": 0,
+        "judge_usd": 0,
+        "total_usd": 0
+      }
+    },
+    {
+      "query_id": "",
+      "question": "When was REST introduced?",
+      "expected_answer": "",
+      "generated_answer": "LLM generation skipped due to API quota",
+      "retrieval": {
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_5": 1.1837889117207785,
+        "hit_rate": 1.0,
+        "context_precision": 0.4,
+        "num_retrieved": 5
+      },
+      "answer_quality": {
+        "faithfulness": 0,
+        "relevance": 0,
+        "completeness": 0,
+        "judge_rationale": "Judge disabled due to API quota."
+      },
+      "latency": {
+        "retrieval_ms": 18.652915954589844,
+        "reranking_ms": 99.5018482208252,
+        "generation_ms": 0.0069141387939453125,
+        "judge_ms": 0.000476837158203125,
+        "total_ms": 118.16215515136719
+      },
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "total": 0
+      },
+      "cost": {
+        "generation_usd": 0,
+        "judge_usd": 0,
+        "total_usd": 0
+      }
+    },
+    {
+      "query_id": "",
+      "question": "What protocol is commonly used by REST APIs?",
+      "expected_answer": "",
+      "generated_answer": "LLM generation skipped due to API quota",
+      "retrieval": {
+        "recall_at_5": 1.0,
+        "mrr": 0.2,
+        "ndcg_at_5": 0.38685280723454163,
+        "hit_rate": 1.0,
+        "context_precision": 0.2,
+        "num_retrieved": 5
+      },
+      "answer_quality": {
+        "faithfulness": 0,
+        "relevance": 0,
+        "completeness": 0,
+        "judge_rationale": "Judge disabled due to API quota."
+      },
+      "latency": {
+        "retrieval_ms": 20.786762237548828,
+        "reranking_ms": 105.51571846008301,
+        "generation_ms": 0.0059604644775390625,
+        "judge_ms": 0.0007152557373046875,
+        "total_ms": 126.30915641784668
+      },
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "total": 0
+      },
+      "cost": {
+        "generation_usd": 0,
+        "judge_usd": 0,
+        "total_usd": 0
+      }
+    },
+    {
+      "query_id": "",
+      "question": "What format is commonly associated with REST?",
+      "expected_answer": "",
+      "generated_answer": "LLM generation skipped due to API quota",
+      "retrieval": {
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_5": 1.0,
+        "hit_rate": 1.0,
+        "context_precision": 0.2,
+        "num_retrieved": 5
+      },
+      "answer_quality": {
+        "faithfulness": 0,
+        "relevance": 0,
+        "completeness": 0,
+        "judge_rationale": "Judge disabled due to API quota."
+      },
+      "latency": {
+        "retrieval_ms": 20.859479904174805,
+        "reranking_ms": 91.1264419555664,
+        "generation_ms": 0.006198883056640625,
+        "judge_ms": 0.000476837158203125,
+        "total_ms": 111.99259757995605
+      },
+      "tokens": {
+        "input": 0,
+        "output": 0,
+        "total": 0
+      },
+      "cost": {
+        "generation_usd": 0,
+        "judge_usd": 0,
+        "total_usd": 0
+      }
+    }
+  ]
+}

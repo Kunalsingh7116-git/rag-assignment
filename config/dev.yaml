@@ -1,0 +1,203 @@
+# config/dev.yaml — Development configuration
+# Purpose: Fast iteration, minimal cost
+# Use: DEV_MODE=true python -m pytest eval/harness.py
+
+# === LLM Provider ===
+llm_provider:
+  generator:
+    type: gemini
+    model: models/gemini-3.5-flash
+    api_key: ${GEMINI_API_KEY}
+    max_tokens: 500
+    temperature: 0.7
+  
+  judge:
+    type: gemini
+    model: models/gemini-3.5-flash
+    api_key: ${GEMINI_API_KEY}
+    max_tokens: 300
+    temperature: 0.0  # Deterministic judging
+
+# === Embedding ===
+embedding:
+  model: all-MiniLM-L6-v2
+  dimensions: 384
+  type: local
+  batch_size: 32
+
+# === Chunking ===
+chunking:
+  chunk_size: 500  # Tokens per chunk
+  chunk_overlap: 100  # Token overlap between chunks
+  min_chunk_size: 50  # Skip tiny chunks
+  separator: "\n\n"  # Primary split
+  
+# === Vector Store ===
+vector_store:
+  type: lancedb
+  path: ./vectors_dev.db  # Dev uses separate DB
+  table_name: chunks
+  schema:
+    vector_field: vector
+    text_field: text
+    metadata_fields:
+      - source
+      - page
+      - chunk_index
+      - document_type
+      - created_at
+
+# === Retrieval ===
+retrieval:
+  # Dense retrieval
+  top_k_dense: 50  # Retrieve more for reranking
+  metric: cosine
+  
+  # Reranking
+  reranker:
+    enabled: true
+    model: cross-encoder/ms-marco-MiniLM-L-6-v2
+    type: local
+    top_k_final: 5  # Final results after reranking
+    batch_size: 32
+  
+  # Final output
+  top_k: 5  # Top-k to send to LLM
+
+# === Ingestion ===
+ingestion:
+  supported_formats:
+    - pdf
+    - md
+    - html
+  
+  force_reingest: false  # Respect idempotency
+  
+  pdf:
+    use_ocr: false  # Skip OCR in dev
+    extract_tables: false
+  
+  markdown:
+    preserve_code_blocks: true
+  
+  html:
+    remove_script_tags: true
+    remove_style_tags: true
+
+# === Evaluation ===
+evaluation:
+  # Test set
+  test_cases_path: eval/test_cases.json
+  num_test_cases: 20  # Small set for dev
+  
+  # Metrics to compute
+  metrics:
+    retrieval:
+      - recall_at_k
+      - mrr
+      - ndcg_at_k
+      - hit_rate
+    answer:
+      - faithfulness
+      - relevance
+      - groundedness
+  
+  # Latency tracking
+  track_latency: true
+  latency_percentiles: [50, 95]
+  
+  # Judge configuration
+  judge:
+    model: models/gemini-3.5-flash # Cheap judge
+    num_runs: 1  # Single run (no test-retest)
+    
+    # Rubric for judging answers
+    rubric:
+      faithfulness:
+        description: "Is the answer grounded in retrieved context?"
+        scale: [1, 2, 3, 4, 5]
+        anchors:
+          1: "Contains hallucinations not in context"
+          3: "Mostly grounded with minor additions"
+          5: "Entirely grounded in context"
+      
+      relevance:
+        description: "Does the answer address the question?"
+        scale: [1, 2, 3, 4, 5]
+        anchors:
+          1: "Completely irrelevant"
+          3: "Partially addresses question"
+          5: "Fully addresses question"
+      
+      completeness:
+        description: "Does the answer cover all key points?"
+        scale: [1, 2, 3, 4, 5]
+        anchors:
+          1: "Missing major points"
+          3: "Covers some key points"
+          5: "Comprehensive answer"
+
+# === Logging & Monitoring ===
+logging:
+  level: DEBUG  # Verbose in dev
+  format: json
+  log_file: logs/dev.jsonl
+  
+  track:
+    - every_query
+    - every_judge_call
+    - every_api_call
+  
+  log_prompts: true  # Log LLM prompts for inspection
+  log_responses: true
+
+# === Cost Tracking ===
+cost_tracking:
+  enabled: true
+  output_file: logs/dev_costs.jsonl
+  track_by:
+    - model
+    - operation  # "embed", "retrieve", "generate", "judge"
+    - timestamp
+
+# === Caching (Dev Optimization) ===
+caching:
+  embeddings: true  # Cache embedding results
+  retrievals: false  # Don't cache (we're changing params)
+  cache_dir: .cache/dev
+
+# === Experiment Configuration ===
+experiments:
+  # Config variants for ablation studies
+  variants:
+    - name: dense_only
+      retrieval:
+        reranker:
+          enabled: false
+    
+    - name: dense_plus_rerank
+      retrieval:
+        reranker:
+          enabled: true
+    
+    - name: chunking_500
+      chunking:
+        chunk_size: 500
+    
+    - name: chunking_1000
+      chunking:
+        chunk_size: 1000
+
+# === Performance ===
+performance:
+  max_workers: 4  # Parallel ingestion
+  batch_size: 32  # Embedding batch size
+  timeout_seconds: 30
+
+# === Model-Specific Tweaks ===
+gemini_config:
+  safety_settings:
+    - category: HARM_CATEGORY_HARASSMENT
+      threshold: BLOCK_NONE  # Dev: allow everything
+    - category: HARM_CATEGORY_HATE_SPEECH
+      threshold: BLOCK_NONE

@@ -1,0 +1,47 @@
+[
+{
+    "question": "What is an API?",
+    "expected": "Application Program",
+    "relevant_pages": [2]
+},
+{
+    "question": "What does API stand for?",
+    "expected": "Application Program Interface",
+    "relevant_pages": [2]
+},
+{
+    "question": "What do APIs allow?",
+    "expected": "communicate",
+    "relevant_pages": [2]
+},
+{
+    "question": "What is REST?",
+    "expected": "Representational State Transfer",
+    "relevant_pages": [4]
+},
+{
+    "question": "What does REST stand for?",
+    "expected": "Representational State Transfer",
+    "relevant_pages": [4]
+},
+{
+    "question": "Who introduced REST?",
+    "expected": "Roy Fielding",
+    "relevant_pages": [1,4]
+},
+{
+    "question": "When was REST introduced?",
+    "expected": "2000",
+    "relevant_pages": [4,5]
+},
+{
+    "question": "What protocol is commonly used by REST APIs?",
+    "expected": "HTTP",
+    "relevant_pages": [9]
+},
+{
+    "question": "What format is commonly associated with REST?",
+    "expected": "JSON",
+    "relevant_pages": [5]
+}
+]
